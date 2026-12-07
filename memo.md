@@ -46,10 +46,10 @@
       {
         "fieldName": "id",
         "dataType": "VarChar",
-        "isPrimary": true,
         "elementTypeParams": {
           "max_length": 64
-        }
+        },
+        "isPrimary": true
       },
       {
         "fieldName": "vector",
