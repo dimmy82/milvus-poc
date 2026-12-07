@@ -15,6 +15,14 @@
 
 ## PrimaryKey、PartitionKey、ClusteringKeyに対してindexを作るべきか
 
+| キーの種類 | 自動で作られる仕組み（目次レベル） | スカラーインデックスは自動で作られる？ | `indexParams` に追加すべき？ |
+| --- | --- | :---: | --- |
+| Primary Key<br>(`id`) | Bloom Filter ＋ PK管理マップ<br>（どのSegmentにそのPKがありそうか判定。これだけは常に物理RAM常駐） | 作られない | `entities/get` や `upsert` だけなら 不要。<br>（`filter` で `id like "news_%"` 等をやる場合のみ `INVERTED` や `TRIE` を追加） |
+| Partition Key<br>(`tenant_id` 等) | ハッシュ振り分け機能のみ<br>（16個の箱のどれに入るかだけ決める） | 作られない | 【必須級】追加すべき（`INVERTED` 等）<br>1つの箱の中に複数テナントが同居するため、インデックスがないと箱の中をフルスキャンしてしまう（公式ドキュメントでも強く推奨）。 |
+| Clustering Key<br>(`published_at` 等) | Segment ごとの最小〜最大値統計<br>（`PartitionStats`: 「Segment #9 は2025年1月〜8月」という目次のみ） | 作られない | 【推奨】追加した方がよい（`STL_SORT` 等）<br>完全に範囲外の古い Segment は目次だけでスキップできるが、「検索期間の境界をまたぐ Segment」や「入れた直後の未整理 Segment」の中を高速判定するために効く。 |
+
+## PartitionKeyとClusteringKey併用
+
 ### マルチテナント専用の切り札「Partition Key Isolation」がある
 
 - たとえば企業向け SaaS で、1つの Collection に 「大企業A社（1,000万件）」 と 「中小企業B社（100件）」 のデータが同居しているとする
@@ -25,16 +33,6 @@
 そのため、「顧客（tenant_id）ごとにデータを分けつつ、さらにその顧客の中で直近2年（published_at）を速くしたい」という 2段階の絞り込み をやりたいときに、両方を組み合わせて使います。
     - 第1段階（Partition Key: tenant_id）→ まず対象顧客が入っている箱だけに絞る
     - 第2段階（Clustering Key: published_at）→ その箱の中で、直近2年の Segment だけを開く
-
-| キーの種類 | 自動で作られる仕組み（目次レベル） | スカラーインデックスは自動で作られる？ | `indexParams` に追加すべき？ |
-| --- | --- | :---: | --- |
-| Primary Key<br>(`id`) | Bloom Filter ＋ PK管理マップ<br>（どのSegmentにそのPKがありそうか判定。これだけは常に物理RAM常駐） | 作られない | `entities/get` や `upsert` だけなら 不要。<br>（`filter` で `id like "news_%"` 等をやる場合のみ `INVERTED` や `TRIE` を追加） |
-| Partition Key<br>(`tenant_id` 等) | ハッシュ振り分け機能のみ<br>（16個の箱のどれに入るかだけ決める） | 作られない | 【必須級】追加すべき（`INVERTED` 等）<br>1つの箱の中に複数テナントが同居するため、インデックスがないと箱の中をフルスキャンしてしまう（公式ドキュメントでも強く推奨）。 |
-| Clustering Key<br>(`published_at` 等) | Segment ごとの最小〜最大値統計<br>（`PartitionStats`: 「Segment #9 は2025年1月〜8月」という目次のみ） | 作られない | 【推奨】追加した方がよい（`STL_SORT` 等）<br>完全に範囲外の古い Segment は目次だけでスキップできるが、「検索期間の境界をまたぐ Segment」や「入れた直後の未整理 Segment」の中を高速判定するために効く。 |
-
-## PartitionKeyとClusteringKey併用
-
-
 
 ## いい感じなCollection設計のサンプル
 
