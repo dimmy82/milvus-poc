@@ -1,44 +1,45 @@
 {
-    "collectionName": "companies",
-    "schema": {
-      "autoID": false,
-      "enableDynamicField": false,
-      "fields": [
-        {
-          "fieldName": "global_id",
-          "dataType": "VarChar",
-          "isPrimary": true,
-          "elementTypeParams": {
-            "max_length": 13
-          }
-        },
-        {
-          "fieldName": "feature_vector",
-          "dataType": "FloatVector",
-          "elementTypeParams": {
-            "dim": 3584
-          }
-        },
-        {
-          "fieldName": "published_at",
-          "dataType": "Int64",
-          "isClusteringKey": true
-        }
-      ]
-    },
-    "indexParams": [
+  "collectionName": "companies",
+  "schema": {
+    "autoID": false,
+    "enableDynamicField": false,
+    "fields": [
       {
-        "fieldName": "vector",
-        "metricType": "IP",
-        "indexType": "HNSW",
-        "params": {
-          "M": 16,
-          "efConstruction": 200
+        "fieldName": "global_id",
+        "dataType": "VarChar",
+        "elementTypeParams": {
+          "max_length": 13
+        },
+        "isPrimary": true
+      },
+      {
+        "fieldName": "feature_vector",
+        "dataType": "FloatVector",
+        "elementTypeParams": {
+          "dim": 3584
+        }
+      },
+      {
+        "fieldName": "feature_text",
+        "dataType": "VarChar",
+        "elementTypeParams": {
+          "max_length": 65535
         }
       }
-    ],
-    "params": {
-      "mmap.enabled": "true"
+    ]
+  },
+  "indexParams": [
+    {
+      "fieldName": "vector",
+      "metricType": "IP",
+      "indexType": "HNSW",
+      "params": {
+        "M": 16,
+        "efConstruction": 200
+      }
     }
+  ],
+  "params": {
+    "mmap.enabled": true
   }
-  
+}

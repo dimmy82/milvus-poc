@@ -91,7 +91,7 @@
       "params": {
         "M": 16,
         "efConstruction": 200,
-        "mmap.enabled": "true"
+        "mmap.enabled": true
       }
     },
     {
@@ -106,7 +106,8 @@
     },
   ],
   "params": {
-    "mmap.enabled": "true"
+    "partitionKeyIsolation": true,
+    "mmap.enabled": true
   }
 }
 
