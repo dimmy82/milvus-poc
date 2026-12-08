@@ -24,13 +24,14 @@
         "dataType": "VarChar",
         "elementTypeParams": {
           "max_length": 65535
-        }
+        },
+        "nullable": true
       }
     ]
   },
   "indexParams": [
     {
-      "fieldName": "vector",
+      "fieldName": "feature_vector",
       "metricType": "IP",
       "indexType": "HNSW",
       "params": {
